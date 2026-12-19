@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>POLARIS</title>
+
+  <!-- Google Fonts: Cairo & Tajawal -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            midnight: '#0F172A',
+            midnightLight: '#1E293B',
+            pearly: '#FAF8F5',
+            celestial: '#93C5FD',
+            champagne: '#D4AF37',
+          },
+          fontFamily: {
+            sans: ['"Cairo"', '"Tajawal"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      background-color: #FAF8F5;
+      color: #0F172A;
+      overflow-x: hidden;
+    }
+
+    /* خلفية فلكية ليلية مرصعة بالنجوم */
+    .starfield-bg {
+      background: radial-gradient(ellipse at top, #1b2845 0%, #0F172A 60%, #090e1a 100%);
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.35; transform: scale(0.92); }
+      50% { opacity: 1; transform: scale(1.1); }
+    }
+
+    .north-star {
+      animation: twinkle 3.6s ease-in-out infinite;
+    }
+
+    /* شريط تمرير ناعم للسلة */
+    .custom-scroll::-webkit-scrollbar { width: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: #FAF8F5; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 999px; }
+
+    /* حركة الأكورديون */
+    .accordion-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.3s ease;
+    }
+    .accordion-item[data-open="true"] .accordion-content {
+      grid-template-rows: 1fr;
+    }
+    .accordion-inner {
+      overflow: hidden;
+    }
+    .accordion-item[data-open="true"] .accordion-chevron {
+      transform: rotate(180deg);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-celestial/40 selection:text-midnight">
+
+  <!-- ===================== شريط التنقل العلوي ===================== -->
+  <header class="sticky top-0 z-40 w-full bg-midnight/95 backdrop-blur-md border-b border-white/10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between">
+      <!-- شعار POLARIS فقط بدون أي وصف إضافي -->
+      <a href="#home" class="flex items-center gap-2.5 group focus:outline-none">
+        <span class="w-9 h-9 rounded-full bg-white/5 border border-champagne/40 flex items-center justify-center group-hover:border-champagne transition-colors">
+          <svg class="w-4 h-4 text-champagne north-star" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 1L14.5 9.5L23 12L14.5 14.5L12 23L9.5 14.5L1 12L9.5 9.5L12 1Z"/>
+          </svg>
+        </span>
+        <span class="text-white font-extrabold text-xl tracking-[0.22em] uppercase">POLARIS</span>
+      </a>
+
+      <!-- روابط سريعة على الشاشات المتوسطة والكبيرة -->
+      <nav class="hidden md:flex items-center gap-7 text-sm font-semibold text-slate-200">
+        <a href="#products" class="hover:text-champagne transition-colors">الإصدار الأول</a>
+        <a href="#delivery" class="hover:text-champagne transition-colors">التوصيل والاستلام</a>
+        <a href="#faq" class="hover:text-champagne transition-colors">الأسئلة الشائعة</a>
+      </nav>
+
+      <!-- زر سلة المشتريات -->
+      <button
+        id="openCartBtn"
+        type="button"
+        aria-label="فتح سلة المشتريات"
+        class="relative flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-white transition-all active:scale-95"
+      >
+        <svg class="w-5 h-5 text-celestial" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z" />
+        </svg>
+        <span class="text-sm font-medium hidden sm:inline">السلة</span>
+        <span
+          id="cartBadge"
+          class="absolute -top-1.5 -left-1.5 min-w-[20px] h-5 px-1 rounded-full bg-champagne text-midnight text-xs font-bold flex items-center justify-center shadow"
+        >0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===================== الواجهة الرئيسية (Hero Section) ===================== -->
+  <section id="home" class="relative starfield-bg text-white overflow-hidden">
+    <!-- Canvas للنجوم المتلألئة -->
+    <canvas id="starfieldCanvas" class="pointer-events-none absolute inset-0 w-full h-full"></canvas>
+
+    <!-- هالات إضاءة فلكية -->
+    <div class="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-celestial/10 blur-3xl"></div>
+    <div class="pointer-events-none absolute bottom-0 -left-20 w-80 h-80 rounded-full bg-champagne/10 blur-3xl"></div>
+
+    <div class="relative max-w-4xl mx-auto px-4 sm:px-6 py-24 sm:py-32 text-center flex flex-col items-center">
+      <!-- أيقونة نجم الشمال واسم البراند فقط -->
+      <div class="flex flex-col items-center gap-3 mb-8">
+        <svg class="w-11 h-11 text-champagne north-star" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 1L14.5 9.5L23 12L14.5 14.5L12 23L9.5 14.5L1 12L9.5 9.5L12 1Z"/>
+        </svg>
+        <span class="text-white font-extrabold text-base sm:text-lg tracking-[0.32em] uppercase">POLARIS</span>
+      </div>
+
+      <!-- العنوان الرئيسي -->
+      <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold leading-tight text-white mb-6">
+        كل مجرّة تبدأ بنجمة واحدة.
+      </h1>
+
+      <!-- العبارة الفرعية -->
+      <p class="text-base sm:text-xl text-slate-200 max-w-2xl leading-relaxed mb-10">
+        حالياً نطلق أول إصداراتنا.. وبدعمكم وشغفكم بتكبر القائمة وتضوي أكثر
+      </p>
+
+      <!-- زر التمرير إلى قسم المنتجات -->
+      <a
+        href="#products"
+        class="px-9 py-3.5 rounded-full bg-champagne hover:bg-[#e1bf4f] text-midnight font-bold text-base shadow-lg shadow-champagne/25 transition-all active:scale-95"
+      >
+        تصفحي الإصدار الأول
+      </a>
+    </div>
+
+    <!-- فاصل موجة ناعم -->
+    <div class="relative w-full overflow-hidden leading-none">
+      <svg class="w-full h-8 sm:h-12 text-pearly" viewBox="0 0 1200 120" preserveAspectRatio="none">
+        <path d="M0,60 C320,120 880,0 1200,60 L1200,120 L0,120 Z" fill="currentColor"></path>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ===================== قسم المنتجات ===================== -->
+  <section id="products" class="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+      <div>
+        <span class="text-xs font-bold tracking-[0.2em] uppercase text-champagne">POLARIS</span>
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-midnight mt-1">الإصدار الأول</h2>
+      </div>
+      <p class="text-sm text-slate-600">كمية محدودة — توصيل مجاني داخل الجامعة</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+      <!-- البطاقة الرئيسية للمنتج -->
+      <article class="lg:col-span-7 bg-white rounded-3xl shadow-sm border border-slate-200/80 overflow-hidden flex flex-col hover:shadow-xl hover:shadow-midnight/5 transition-all duration-300">
+        <!-- صورة المنتج (image_736966.jpg) -->
+        <div class="relative w-full bg-white flex items-center justify-center overflow-hidden border-b border-slate-100">
+          <img
+            src="image_736966.jpg"
+            alt="POLARIS"
+            class="w-full h-72 sm:h-96 object-cover object-center"
+            onerror="this.style.display='none'; document.getElementById('productFallbackSvg').classList.remove('hidden');"
+          />
+
+          <!-- بديل SVG مدمج فوري في حال عدم وجود ملف الصورة بجانب الصفحة -->
+          <div id="productFallbackSvg" class="hidden w-full h-72 sm:h-96 starfield-bg flex flex-col items-center justify-center p-6 text-center">
+            <svg class="w-12 h-12 text-champagne north-star mb-3" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 1L14.5 9.5L23 12L14.5 14.5L12 23L9.5 14.5L1 12L9.5 9.5L12 1Z"/>
+            </svg>
+            <span class="text-white font-extrabold text-2xl tracking-[0.28em] uppercase">POLARIS</span>
+            <span class="text-celestial text-xs mt-2">ضعي ملف image_736966.jpg بجانب هذا الملف لعرض الصورة مباشرة</span>
+          </div>
+        </div>
+
+        <!-- تفاصيل المنتج -->
+        <div class="p-6 sm:p-8 flex flex-col flex-grow">
+          <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-5">
+            <h3 class="text-2xl sm:text-3xl font-extrabold text-midnight">
+              POLARIS
+            </h3>
+            <div class="shrink-0">
+              <span class="text-2xl sm:text-3xl font-extrabold text-midnight">280.95</span>
+              <span class="text-sm text-slate-500 font-semibold">ر.س</span>
+            </div>
+          </div>
+
+          <!-- شارات التوصيل والاستلام -->
+          <div class="flex flex-wrap gap-2.5 mb-8">
+            <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-celestial/20 text-midnight text-xs sm:text-sm font-bold">
+              <svg class="w-4 h-4 text-midnight" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+              توصيل مجاني
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-champagne/15 text-midnight text-xs sm:text-sm font-bold">
+              <svg class="w-4 h-4 text-champagne" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+              استلام عند جامعة الإمام
+            </span>
+          </div>
+
+          <!-- زر إضافة للسلة -->
+          <div class="mt-auto">
+            <button
+              type="button"
+              onclick="addToCart('polaris-set-1')"
+              class="w-full py-4 px-6 rounded-2xl bg-midnight hover:bg-midnightLight text-white font-bold text-base flex items-center justify-center gap-2.5 shadow-md hover:shadow-lg transition-all active:scale-[0.98]"
+            >
+              <svg class="w-5 h-5 text-champagne" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+              </svg>
+              <span>إضافة للسلة</span>
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <!-- البطاقة الثانوية الخافتة -->
+      <article class="lg:col-span-5 rounded-3xl border-2 border-dashed border-slate-300 bg-white/60 backdrop-blur-sm p-8 sm:p-10 flex flex-col items-center justify-center text-center min-h-[320px]">
+        <div class="w-16 h-16 rounded-full bg-midnight/5 border border-slate-300 flex items-center justify-center mb-5">
+          <svg class="w-7 h-7 text-champagne/80 north-star" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 1L14.5 9.5L23 12L14.5 14.5L12 23L9.5 14.5L1 12L9.5 9.5L12 1Z"/>
+          </svg>
+        </div>
+        <h3 class="text-xl sm:text-2xl font-bold text-midnight/80 mb-2">
+          قريباً... الإصدار القادم ✨
+        </h3>
+        <p class="text-slate-500 text-sm sm:text-base max-w-xs leading-relaxed">
+          حالياً نطلق أول إصداراتنا.. وبدعمكم وشغفكم بتكبر القائمة وتضوي أكثر
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===================== قسم التوصيل والاستلام عند جامعة الإمام ===================== -->
+  <section id="delivery" class="max-w-6xl mx-auto px-4 sm:px-6 pb-16 sm:pb-24">
+    <div class="bg-midnight text-white rounded-3xl p-7 sm:p-12 border border-white/10 shadow-xl">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
+        <div>
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-celestial/15 text-celestial text-xs font-bold mb-3">
+            توصيل مجاني داخل الجامعة
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold">
+            التوصيل والاستلام عند جامعة الإمام
+          </h2>
+          <p class="text-slate-300 text-sm sm:text-base mt-2 max-w-2xl">
+            نرتب التسليم بوضوح ومرونة في محيط جامعة الإمام محمد بن سعود الإسلامية بدون أي رسوم توصيل إضافية.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="rounded-2xl bg-white/5 border border-white/10 p-5">
+          <div class="w-9 h-9 rounded-full bg-champagne text-midnight font-extrabold flex items-center justify-center mb-4">1</div>
+          <h3 class="font-bold text-base mb-1.5">إضافة الطلب للسلة</h3>
+          <p class="text-slate-300 text-sm leading-relaxed">اختاري الكمية وأضيفي أي ملاحظة تخص الاستلام أو الموقع.</p>
+        </div>
+        <div class="rounded-2xl bg-white/5 border border-white/10 p-5">
+          <div class="w-9 h-9 rounded-full bg-champagne text-midnight font-extrabold flex items-center justify-center mb-4">2</div>
+          <h3 class="font-bold text-base mb-1.5">التحويل البنكي والتأكيد</h3>
+          <p class="text-slate-300 text-sm leading-relaxed">أتمّي التحويل البنكي وأرسلي ملخص الطلب عبر واتساب مع الإيصال.</p>
+        </div>
+        <div class="rounded-2xl bg-white/5 border border-white/10 p-5">
+          <div class="w-9 h-9 rounded-full bg-champagne text-midnight font-extrabold flex items-center justify-center mb-4">3</div>
+          <h3 class="font-bold text-base mb-1.5">استلام مجاني عند الجامعة</h3>
+          <p class="text-slate-300 text-sm leading-relaxed">يتم التنسيق للوقت والمكان المناسب عند جامعة الإمام مجاناً.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== الأسئلة الشائعة (FAQ) ===================== -->
+  <section id="faq" class="max-w-4xl mx-auto px-4 sm:px-6 pb-20 sm:pb-28">
+    <div class="text-center mb-10">
+      <span class="text-xs font-bold tracking-[0.2em] uppercase text-champagne">POLARIS</span>
+      <h2 class="text-2xl sm:text-4xl font-extrabold text-midnight mt-1">الأسئلة الشائعة</h2>
+    </div>
+
+    <div class="space-y-3.5" id="faqList">
+      <div class="accordion-item bg-white rounded-2xl border border-slate-200/90 overflow-hidden" data-open="true">
+        <button type="button" class="accordion-trigger w-full px-6 py-4.5 text-right flex items-center justify-between gap-4 font-bold text-midnight">
+          <span>كيف أتمم الطلب؟</span>
+          <svg class="accordion-chevron w-5 h-5 text-champagne transition-transform duration-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+        <div class="accordion-content">
+          <div class="accordion-inner px-6 pb-5 text-sm sm:text-base text-slate-600 leading-relaxed">
+            أضيفي المنتج للسلة، راجعي تفاصيل التحويل البنكي، ثم اضغطي على «إتمام الطلب عبر واتساب» لإرسال ملخص الطلب مباشرة.
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion-item bg-white rounded-2xl border border-slate-200/90 overflow-hidden" data-open="false">
+        <button type="button" class="accordion-trigger w-full px-6 py-4.5 text-right flex items-center justify-between gap-4 font-bold text-midnight">
+          <span>كيف يتم تأكيد التحويل البنكي؟</span>
+          <svg class="accordion-chevron w-5 h-5 text-champagne transition-transform duration-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+        <div class="accordion-content">
+          <div class="accordion-inner px-6 pb-5 text-sm sm:text-base text-slate-600 leading-relaxed">
+            الدفع حالياً عبر تحويل بنكي فقط. بعد إرسال رسالة الطلب في واتساب، أرفقي صورة إيصال التحويل لتثبيت الحجز.
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion-item bg-white rounded-2xl border border-slate-200/90 overflow-hidden" data-open="false">
+        <button type="button" class="accordion-trigger w-full px-6 py-4.5 text-right flex items-center justify-between gap-4 font-bold text-midnight">
+          <span>هل التوصيل مجاني وكيف يتم الاستلام عند جامعة الإمام؟</span>
+          <svg class="accordion-chevron w-5 h-5 text-champagne transition-transform duration-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+        <div class="accordion-content">
+          <div class="accordion-inner px-6 pb-5 text-sm sm:text-base text-slate-600 leading-relaxed">
+            نعم، التوصيل مجاني بالكامل ويكون الاستلام عند جامعة الإمام وفق موعد يتم الاتفاق عليه عبر واتساب.
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion-item bg-white rounded-2xl border border-slate-200/90 overflow-hidden" data-open="false">
+        <button type="button" class="accordion-trigger w-full px-6 py-4.5 text-right flex items-center justify-between gap-4 font-bold text-midnight">
+          <span>هل ستتوفر إصدارات جديدة لاحقاً؟</span>
+          <svg class="accordion-chevron w-5 h-5 text-champagne transition-transform duration-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+        <div class="accordion-content">
+          <div class="accordion-inner px-6 pb-5 text-sm sm:text-base text-slate-600 leading-relaxed">
+            نعم، نبدأ بإصدارنا الأول ومع دعمكم سنعلن عن الإصدارات القادمة فور جاهزيتها.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== التذييل (Footer) ===================== -->
+  <footer class="bg-midnight text-slate-300 border-t border-white/10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5">
+        <svg class="w-5 h-5 text-champagne" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 1L14.5 9.5L23 12L14.5 14.5L12 23L9.5 14.5L1 12L9.5 9.5L12 1Z"/>
+        </svg>
+        <span class="text-white font-extrabold text-lg tracking-[0.25em] uppercase">POLARIS</span>
+      </div>
+
+      <button
+        id="openPublishModalBtn"
+        type="button"
+        class="px-4 py-2 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-xs sm:text-sm font-semibold text-celestial transition-colors"
+      >
+        نشر الموقع مجاناً (Netlify Drop / GitHub Pages)
+      </button>
+    </div>
+  </footer>
+
+  <!-- ===================== كرت الشفافية عند الإضافة للسلة ===================== -->
+  <div
+    id="priceNoteModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="priceNoteTitle"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-midnight/70 backdrop-blur-sm opacity-0 transition-opacity duration-300"
+  >
+    <div id="priceNoteCard" class="w-full max-w-md bg-pearly rounded-3xl border border-slate-200 shadow-2xl p-6 sm:p-8 text-center transform scale-95 transition-transform duration-300">
+      <div class="w-12 h-12 mx-auto rounded-full bg-midnight flex items-center justify-center mb-5 shadow-md">
+        <svg class="w-5 h-5 text-champagne north-star" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 1L14.5 9.5L23 12L14.5 14.5L12 23L9.5 14.5L1 12L9.5 9.5L12 1Z"/>
+        </svg>
+      </div>
+
+      <h3 id="priceNoteTitle" class="text-lg font-extrabold tracking-[0.18em] uppercase text-midnight mb-3">POLARIS</h3>
+
+      <p class="text-midnight text-base sm:text-lg leading-relaxed font-semibold mb-7">
+        السعر أعلى من المعتاد لأن تكلفة التنفيذ والجودة كذا، وهذا الرقم هو اللي يخلينا نواصل.
+      </p>
+
+      <div class="flex flex-col sm:flex-row gap-3">
+        <button
+          id="proceedToCartBtn"
+          type="button"
+          class="flex-1 py-3 px-5 rounded-2xl bg-midnight hover:bg-midnightLight text-white font-bold text-sm sm:text-base transition-all active:scale-95"
+        >
+          كمّلي للسلة
+        </button>
+        <button
+          id="closePriceNoteBtn"
+          type="button"
+          class="py-3 px-5 rounded-2xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-600 font-semibold text-sm sm:text-base transition-colors"
+        >
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== نافذة النشر المجاني (Netlify Drop / GitHub Pages) ===================== -->
+  <div
+    id="publishModal"
+    role="dialog"
+    aria-modal="true"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-midnight/70 backdrop-blur-sm opacity-0 transition-opacity duration-300"
+  >
+    <div id="publishCard" class="w-full max-w-lg bg-pearly rounded-3xl border border-slate-200 shadow-2xl p-6 sm:p-8 transform scale-95 transition-transform duration-300">
+      <div class="flex items-center justify-between mb-5">
+        <h3 class="text-xl font-extrabold text-midnight">نشر الموقع مجاناً</h3>
+        <button id="closePublishModalBtn" type="button" aria-label="إغلاق" class="w-8 h-8 rounded-full bg-midnight/10 text-midnight flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <div class="space-y-4 text-sm text-slate-700 leading-relaxed">
+        <div class="rounded-2xl bg-white p-4 border border-slate-200">
+          <p class="font-bold text-midnight mb-1">1. Netlify Drop (الأسرع)</p>
+          <p>ضعي هذا الملف <code class="px-1.5 py-0.5 rounded bg-slate-100 text-midnight">index.html</code> وصورة <code class="px-1.5 py-0.5 rounded bg-slate-100 text-midnight">image_736966.jpg</code> داخل مجلد واحد، ثم اسحبي المجلد إلى <strong>app.netlify.com/drop</strong> لتحصلي على رابط مباشر خلال ثوانٍ.</p>
+        </div>
+
+        <div class="rounded-2xl bg-white p-4 border border-slate-200">
+          <p class="font-bold text-midnight mb-1">2. GitHub Pages</p>
+          <p>ارفعي الملفين إلى مستودع جديد في GitHub، ثم من <strong>Settings → Pages</strong> اختاري الفرع الرئيسي ليتم نشر الموقع مجاناً.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== درج سلة المشتريات ===================== -->
+  <div id="cartOverlay" class="fixed inset-0 z-50 bg-midnight/60 backdrop-blur-sm hidden opacity-0 transition-opacity duration-300"></div>
+
+  <aside
+    id="cartDrawer"
+    aria-label="سلة المشتريات"
+    class="fixed top-0 left-0 z-50 h-full w-full max-w-md bg-pearly shadow-2xl transform -translate-x-full transition-transform duration-300 ease-out flex flex-col"
+  >
+    <!-- رأس السلة -->
+    <div class="px-6 py-5 bg-midnight text-white flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <svg class="w-5 h-5 text-champagne" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z" />
+        </svg>
+        <h2 class="text-lg font-bold">سلة المشتريات</h2>
+      </div>
+      <button
+        id="closeCartBtn"
+        type="button"
+        aria-label="إغلاق السلة"
+        class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors"
+      >
+        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- محتوى السلة -->
+    <div class="flex-1 overflow-y-auto custom-scroll p-6 space-y-5">
+      <div id="cartItemsContainer" class="space-y-4"></div>
+
+      <div id="cartOptions" class="space-y-5 hidden">
+        <!-- مؤشر التوصيل المجاني -->
+        <div class="rounded-2xl bg-celestial/20 border border-celestial/40 p-4 text-sm font-bold text-midnight">
+          توصيل مجاني — الاستلام عند جامعة الإمام
+        </div>
+
+        <!-- طريقة الدفع محصورة في تحويل بنكي -->
+        <div class="rounded-2xl bg-white border border-slate-200 p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-bold text-midnight">طريقة الدفع: تحويل بنكي</span>
+            <span class="text-xs px-2.5 py-0.5 rounded-full bg-midnight text-champagne font-bold">معتمد</span>
+          </div>
+
+          <div class="text-xs text-slate-600 space-y-1.5 bg-pearly rounded-xl p-3 border border-slate-100">
+            <div><span class="font-bold text-midnight">البنك:</span> <span id="bankNameDisplay">مصرف الراجحي (عدّلي من الكود)</span></div>
+            <div><span class="font-bold text-midnight">اسم المستفيد:</span> <span id="beneficiaryDisplay">POLARIS</span></div>
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <span id="ibanDisplay" class="font-mono text-[11px] text-midnight break-all">SA0000000000000000000000</span>
+              <button
+                id="copyIbanBtn"
+                type="button"
+                class="shrink-0 px-3 py-1 rounded-lg bg-midnight text-white text-xs font-bold hover:bg-midnightLight transition-colors"
+              >
+                نسخ الآيبان
+              </button>
+            </div>
+            <p id="copyFeedback" class="text-[11px] text-emerald-700 font-semibold hidden">تم نسخ الآيبان.</p>
+          </div>
+        </div>
+
+        <!-- ملاحظة اختيارية للإهداء أو الاستلام -->
+        <div>
+          <label for="orderNoteInput" class="block text-sm font-bold text-midnight mb-2">
+            ملاحظة اختيارية (إهداء أو موقع الاستلام)
+          </label>
+          <textarea
+            id="orderNoteInput"
+            rows="2"
+            placeholder="مثال: استلام عند البوابة الرئيسية لجامعة الإمام..."
+            class="w-full rounded-2xl bg-white border border-slate-200 px-4 py-3 text-sm text-midnight focus:outline-none focus:border-champagne"
+          ></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- تذييل السلة -->
+    <div id="cartFooter" class="p-6 bg-white border-t border-slate-200 hidden">
+      <div class="flex items-center justify-between text-sm text-slate-600 mb-1.5">
+        <span>التوصيل</span>
+        <span class="text-emerald-700 font-bold">مجاني</span>
+      </div>
+      <div class="flex items-center justify-between text-lg font-extrabold text-midnight mb-5">
+        <span>الإجمالي</span>
+        <span id="cartTotal">0.00 ر.س</span>
+      </div>
+
+      <button
+        id="whatsappCheckoutBtn"
+        type="button"
+        class="w-full py-3.5 px-6 rounded-2xl bg-midnight hover:bg-midnightLight text-white font-bold text-base flex items-center justify-center gap-2.5 shadow-lg transition-all active:scale-[0.98]"
+      >
+        <span>إتمام الطلب عبر واتساب</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ===================== JavaScript ===================== -->
+  <script>
+    // عدّلي هذه القيم حسب بياناتك قبل النشر
+    const WHATSAPP_NUMBER = '966500000000';
+    const BANK_INFO = {
+      bankName: 'مصرف الراجحي',
+      beneficiary: 'POLARIS',
+      iban: 'SA0000000000000000000000',
+    };
+
+    const PRODUCTS = {
+      'polaris-set-1': {
+        id: 'polaris-set-1',
+        name: 'POLARIS',
+        price: 280.95,
+      },
+    };
+
+    let cart = [];
+
+    // تعبئة بيانات التحويل البنكي
+    document.getElementById('bankNameDisplay').textContent = BANK_INFO.bankName;
+    document.getElementById('beneficiaryDisplay').textContent = BANK_INFO.beneficiary;
+    document.getElementById('ibanDisplay').textContent = BANK_INFO.iban;
+
+    // رسم النجوم المتلألئة على Canvas
+    const starCanvas = document.getElementById('starfieldCanvas');
+    const starCtx = starCanvas.getContext('2d');
+    let stars = [];
+
+    function initStars() {
+      const rect = starCanvas.parentElement.getBoundingClientRect();
+      starCanvas.width = rect.width;
+      starCanvas.height = rect.height;
+      const count = Math.min(110, Math.floor((rect.width * rect.height) / 9000));
+      stars = Array.from({ length: count }, () => ({
+        x: Math.random() * starCanvas.width,
+        y: Math.random() * starCanvas.height,
+        r: Math.random() * 1.6 + 0.4,
+        phase: Math.random() * Math.PI * 2,
+        speed: Math.random() * 0.025 + 0.01,
+        color: Math.random() > 0.78 ? '#D4AF37' : (Math.random() > 0.5 ? '#93C5FD' : '#FFFFFF'),
+      }));
+    }
+
+    function animateStars() {
+      starCtx.clearRect(0, 0, starCanvas.width, starCanvas.height);
+      for (const s of stars) {
+        s.phase += s.speed;
+        const alpha = 0.25 + 0.75 * ((Math.sin(s.phase) + 1) / 2);
+        starCtx.globalAlpha = alpha;
+        starCtx.fillStyle = s.color;
+        starCtx.beginPath();
+        starCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        starCtx.fill();
+      }
+      starCtx.globalAlpha = 1;
+      requestAnimationFrame(animateStars);
+    }
+
+    window.addEventListener('resize', initStars);
+    initStars();
+    animateStars();
+
+    // عناصر السلة والمودالات
+    const openCartBtn = document.getElementById('openCartBtn');
+    const closeCartBtn = document.getElementById('closeCartBtn');
+    const cartOverlay = document.getElementById('cartOverlay');
+    const cartDrawer = document.getElementById('cartDrawer');
+    const cartBadge = document.getElementById('cartBadge');
+    const cartItemsContainer = document.getElementById('cartItemsContainer');
+    const cartOptions = document.getElementById('cartOptions');
+    const cartFooter = document.getElementById('cartFooter');
+    const cartTotal = document.getElementById('cartTotal');
+    const whatsappCheckoutBtn = document.getElementById('whatsappCheckoutBtn');
+    const orderNoteInput = document.getElementById('orderNoteInput');
+
+    const priceNoteModal = document.getElementById('priceNoteModal');
+    const priceNoteCard = document.getElementById('priceNoteCard');
+    const proceedToCartBtn = document.getElementById('proceedToCartBtn');
+    const closePriceNoteBtn = document.getElementById('closePriceNoteBtn');
+
+    const publishModal = document.getElementById('publishModal');
+    const publishCard = document.getElementById('publishCard');
+    const openPublishModalBtn = document.getElementById('openPublishModalBtn');
+    const closePublishModalBtn = document.getElementById('closePublishModalBtn');
+
+    function showPriceNoteModal() {
+      priceNoteModal.classList.remove('hidden');
+      priceNoteModal.classList.add('flex');
+      requestAnimationFrame(() => {
+        priceNoteModal.classList.remove('opacity-0');
+        priceNoteCard.classList.remove('scale-95');
+        priceNoteCard.classList.add('scale-100');
+      });
+      document.body.style.overflow = 'hidden';
+    }
+
+    function hidePriceNoteModal(thenOpenCart = false) {
+      priceNoteModal.classList.add('opacity-0');
+      priceNoteCard.classList.remove('scale-100');
+      priceNoteCard.classList.add('scale-95');
+      setTimeout(() => {
+        priceNoteModal.classList.add('hidden');
+        priceNoteModal.classList.remove('flex');
+        if (thenOpenCart) {
+          openCart();
+        } else {
+          document.body.style.overflow = '';
+        }
+      }, 250);
+    }
+
+    function openPublishModal() {
+      publishModal.classList.remove('hidden');
+      publishModal.classList.add('flex');
+      requestAnimationFrame(() => {
+        publishModal.classList.remove('opacity-0');
+        publishCard.classList.remove('scale-95');
+        publishCard.classList.add('scale-100');
+      });
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closePublishModal() {
+      publishModal.classList.add('opacity-0');
+      publishCard.classList.remove('scale-100');
+      publishCard.classList.add('scale-95');
+      setTimeout(() => {
+        publishModal.classList.add('hidden');
+        publishModal.classList.remove('flex');
+        document.body.style.overflow = '';
+      }, 250);
+    }
+
+    function openCart() {
+      cartOverlay.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        cartOverlay.classList.remove('opacity-0');
+        cartDrawer.classList.remove('-translate-x-full');
+      });
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeCart() {
+      cartOverlay.classList.add('opacity-0');
+      cartDrawer.classList.add('-translate-x-full');
+      setTimeout(() => {
+        cartOverlay.classList.add('hidden');
+        document.body.style.overflow = '';
+      }, 300);
+    }
+
+    function addToCart(productId) {
+      const product = PRODUCTS[productId];
+      if (!product) return;
+      const existing = cart.find((item) => item.id === productId);
+      if (existing) {
+        existing.quantity += 1;
+      } else {
+        cart.push({ ...product, quantity: 1 });
+      }
+      renderCart();
+      showPriceNoteModal();
+    }
+
+    function updateQuantity(productId, delta) {
+      const item = cart.find((entry) => entry.id === productId);
+      if (!item) return;
+      item.quantity += delta;
+      if (item.quantity <= 0) {
+        cart = cart.filter((entry) => entry.id !== productId);
+      }
+      renderCart();
+    }
+
+    function removeItem(productId) {
+      cart = cart.filter((entry) => entry.id !== productId);
+      renderCart();
+    }
+
+    function renderCart() {
+      const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+      cartBadge.textContent = totalItems;
+
+      if (cart.length === 0) {
+        cartItemsContainer.innerHTML = `
+          <div class="text-center py-12">
+            <p class="text-midnight font-bold mb-1">السلة فارغة حالياً</p>
+            <p class="text-slate-500 text-sm">أضيفي POLARIS للمتابعة.</p>
+          </div>
+        `;
+        cartOptions.classList.add('hidden');
+        cartFooter.classList.add('hidden');
+        return;
+      }
+
+      cartOptions.classList.remove('hidden');
+      cartFooter.classList.remove('hidden');
+
+      let totalAmount = 0;
+      cartItemsContainer.innerHTML = cart
+        .map((item) => {
+          const subtotal = item.price * item.quantity;
+          totalAmount += subtotal;
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col gap-3">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <h4 class="text-sm font-extrabold text-midnight tracking-wider uppercase">${item.name}</h4>
+                  <p class="text-xs text-slate-500 mt-1">${item.price.toFixed(2)} ر.س</p>
+                </div>
+                <button type="button" onclick="removeItem('${item.id}')" class="text-xs text-slate-400 hover:text-rose-600 font-semibold">حذف</button>
+              </div>
+              <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+                <div class="inline-flex items-center gap-3 bg-pearly rounded-full px-2 py-1 border border-slate-200">
+                  <button type="button" onclick="updateQuantity('${item.id}', -1)" class="w-7 h-7 rounded-full bg-white text-midnight font-bold shadow-sm">-</button>
+                  <span class="text-sm font-bold text-midnight min-w-[20px] text-center">${item.quantity}</span>
+                  <button type="button" onclick="updateQuantity('${item.id}', 1)" class="w-7 h-7 rounded-full bg-white text-midnight font-bold shadow-sm">+</button>
+                </div>
+                <span class="text-sm font-bold text-midnight">${subtotal.toFixed(2)} ر.س</span>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      cartTotal.textContent = `${totalAmount.toFixed(2)} ر.س`;
+    }
+
+    // نسخ الآيبان
+    document.getElementById('copyIbanBtn').addEventListener('click', () => {
+      const feedback = document.getElementById('copyFeedback');
+      try {
+        const tempInput = document.createElement('input');
+        tempInput.value = BANK_INFO.iban;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+        feedback.classList.remove('hidden');
+        setTimeout(() => feedback.classList.add('hidden'), 2500);
+      } catch (err) {
+        feedback.textContent = 'تعذر النسخ تلقائياً، انسخي الرقم يدوياً.';
+        feedback.classList.remove('hidden');
+      }
+    });
+
+    // إتمام الطلب عبر واتساب
+    whatsappCheckoutBtn.addEventListener('click', () => {
+      if (cart.length === 0) return;
+
+      let total = 0;
+      const itemsText = cart
+        .map((item) => {
+          const subtotal = item.price * item.quantity;
+          total += subtotal;
+          return `• ${item.name} × ${item.quantity} (${subtotal.toFixed(2)} ر.س)`;
+        })
+        .join('\n');
+
+      const note = orderNoteInput.value.trim();
+      const message =
+        `مرحباً POLARIS\n` +
+        `تفاصيل الطلب:\n${itemsText}\n\n` +
+        `الإجمالي: ${total.toFixed(2)} ر.س\n` +
+        `طريقة الدفع: تحويل بنكي\n` +
+        `التوصيل: توصيل مجاني — الاستلام عند جامعة الإمام` +
+        (note ? `\nملاحظة: ${note}` : '');
+
+      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    });
+
+    // الأكورديون للأسئلة الشائعة
+    document.querySelectorAll('.accordion-trigger').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const item = btn.closest('.accordion-item');
+        const isOpen = item.getAttribute('data-open') === 'true';
+        item.setAttribute('data-open', String(!isOpen));
+      });
+    });
+
+    // ربط الأحداث
+    openCartBtn.addEventListener('click', openCart);
+    closeCartBtn.addEventListener('click', closeCart);
+    cartOverlay.addEventListener('click', closeCart);
+    proceedToCartBtn.addEventListener('click', () => hidePriceNoteModal(true));
+    closePriceNoteBtn.addEventListener('click', () => hidePriceNoteModal(false));
+    priceNoteModal.addEventListener('click', (e) => {
+      if (e.target === priceNoteModal) hidePriceNoteModal(false);
+    });
+    openPublishModalBtn.addEventListener('click', openPublishModal);
+    closePublishModalBtn.addEventListener('click', closePublishModal);
+    publishModal.addEventListener('click', (e) => {
+      if (e.target === publishModal) closePublishModal();
+    });
+
+    renderCart();
+  </script>
+</body>
+</html>
