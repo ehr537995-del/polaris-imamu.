@@ -434,7 +434,7 @@
       <div class="space-y-4 text-sm text-slate-700 leading-relaxed">
         <div class="rounded-2xl bg-white p-4 border border-slate-200">
           <p class="font-bold text-midnight mb-1">1. Netlify Drop (الأسرع)</p>
-          <p>ضعي هذا الملف <code class="px-1.5 py-0.5 rounded bg-slate-100 text-midnight">index.html</code> وصورة <code class="px-1.5 py-0.5 rounded bg-slate-100 text-midnight">image_736966.jpg</code> داخل مجلد واحد، ثم اسحبي المجلد إلى <strong>app.netlify.com/drop</strong> لتحصلي على رابط مباشر خلال ثوانٍ.</p>
+          <p>ضعي هذا الملف <code class="px-1.5 py-0.5 rounded bg-slate-100 text-midnight">index.html</code> وصورة <code class="px-1.5 py-0.5 rounded bg-slate-100 text-midnight">⁠IMG_2093.png</code> داخل مجلد واحد، ثم اسحبي المجلد إلى <strong>app.netlify.com/drop</strong> لتحصلي على رابط مباشر خلال ثوانٍ.</p>
         </div>
 
         <div class="rounded-2xl bg-white p-4 border border-slate-200">
@@ -490,21 +490,8 @@
             <span class="text-xs px-2.5 py-0.5 rounded-full bg-midnight text-champagne font-bold">معتمد</span>
           </div>
 
-          <div class="text-xs text-slate-600 space-y-1.5 bg-pearly rounded-xl p-3 border border-slate-100">
-            <div><span class="font-bold text-midnight">البنك:</span> <span id="bankNameDisplay">مصرف الراجحي (عدّلي من الكود)</span></div>
-            <div><span class="font-bold text-midnight">اسم المستفيد:</span> <span id="beneficiaryDisplay">POLARIS</span></div>
-            <div class="flex items-center justify-between gap-2 pt-1">
-              <span id="ibanDisplay" class="font-mono text-[11px] text-midnight break-all">SA0000000000000000000000</span>
-              <button
-                id="copyIbanBtn"
-                type="button"
-                class="shrink-0 px-3 py-1 rounded-lg bg-midnight text-white text-xs font-bold hover:bg-midnightLight transition-colors"
-              >
-                نسخ الآيبان
-              </button>
-            </div>
-            <p id="copyFeedback" class="text-[11px] text-emerald-700 font-semibold hidden">تم نسخ الآيبان.</p>
-          </div>
+          <p class="text-xs text-slate-600">يتم إرسال تفاصيل التحويل البنكي عبر واتساب بعد تأكيد الطلب.</p>
+
         </div>
 
         <!-- ملاحظة اختيارية للإهداء أو الاستلام -->
@@ -772,24 +759,7 @@
 
       cartTotal.textContent = `${totalAmount.toFixed(2)} ر.س`;
     }
-
-    // نسخ الآيبان
-    document.getElementById('copyIbanBtn').addEventListener('click', () => {
-      const feedback = document.getElementById('copyFeedback');
-      try {
-        const tempInput = document.createElement('input');
-        tempInput.value = BANK_INFO.iban;
-        document.body.appendChild(tempInput);
-        tempInput.select();
-        document.execCommand('copy');
-        document.body.removeChild(tempInput);
-        feedback.classList.remove('hidden');
-        setTimeout(() => feedback.classList.add('hidden'), 2500);
-      } catch (err) {
-        feedback.textContent = 'تعذر النسخ تلقائياً، انسخي الرقم يدوياً.';
-        feedback.classList.remove('hidden');
-      }
-    });
+    
 
     // إتمام الطلب عبر واتساب
     whatsappCheckoutBtn.addEventListener('click', () => {
@@ -813,7 +783,7 @@
         `التوصيل: توصيل مجاني — الاستلام عند جامعة الإمام` +
         (note ? `\nملاحظة: ${note}` : '');
 
-      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+      const url = `https://wa.me/96650849293⁠?text=${encodeURIComponent(message)}`;
       window.open(url, '_blank', 'noopener,noreferrer');
     });
 
